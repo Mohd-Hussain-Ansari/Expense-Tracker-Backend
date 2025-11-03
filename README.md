@@ -28,6 +28,7 @@ A RESTful API for managing personal expenses and income transactions, built with
 - Node.js (v18 or higher)
 - npm or yarn
 - MongoDB Atlas account (or local MongoDB instance)
+- Docker and Docker Compose (optional, for containerized development)
 
 ## Installation
 
@@ -70,11 +71,28 @@ JWT_SECRET=test-jwt-secret-key-for-testing-at-least-32-characters
 
 ## Running the Application
 
-### Development Mode
+### Development Mode (Local)
 ```bash
 npm run dev
 ```
 The server will start on `http://localhost:3000` with hot-reload enabled.
+
+### Development Mode (Docker)
+```bash
+# Build and start containers
+docker-compose up --build
+
+# Or run in detached mode (background)
+docker-compose up -d
+
+# View logs
+docker-compose logs -f app
+
+# Stop containers
+docker-compose down
+```
+
+The server will start on `http://localhost:3000` with hot-reload enabled. Any changes to your source files will automatically restart the server inside the container.
 
 ### Production Mode
 ```bash
@@ -112,7 +130,31 @@ npm run build        # Build TypeScript to JavaScript
 npm start            # Start production server
 npm test             # Run tests
 npm run test:watch   # Run tests in watch mode
-npm run lint         # Run linter (if configured)
+```
+
+## Docker Commands
+
+```bash
+# Build and start all services
+docker-compose up --build
+
+# Start services in background
+docker-compose up -d
+
+# Stop all services
+docker-compose down
+
+# View logs
+docker-compose logs -f
+
+# View app logs only
+docker-compose logs -f app
+
+# Rebuild a specific service
+docker-compose build app
+
+# Remove all containers and volumes
+docker-compose down -v
 ```
 
 ## Testing
@@ -151,6 +193,37 @@ Common HTTP status codes:
 - `401` - Unauthorized
 - `404` - Not Found
 - `500` - Internal Server Error
+
+## Docker Setup
+
+The project includes Docker configuration for containerized development:
+
+### Files
+- `Dockerfile.dev` - Development Dockerfile with hot-reload support
+- `docker-compose.yml` - Orchestrates app and MongoDB containers
+- `.dockerignore` - Excludes unnecessary files from Docker builds
+
+### Features
+- **Hot Reload**: Source code changes automatically restart the server
+- **Volume Mounting**: Local files are synced with the container
+- **MongoDB Container**: Optional local MongoDB instance (or use MongoDB Atlas)
+- **Environment Variables**: Loaded from `.env` file
+- **Isolated Environment**: Consistent development environment across teams
+
+### Architecture
+```
+┌─────────────────────────────────────┐
+│   Docker Compose Network            │
+│                                     │
+│  ┌──────────────┐  ┌─────────────┐ │
+│  │   App        │  │   MongoDB   │ │
+│  │  (Node.js)   │──│   (Optional)│ │
+│  │  Port: 3000  │  │ Port: 27017 │ │
+│  └──────────────┘  └─────────────┘ │
+└─────────────────────────────────────┘
+```
+
+**Note**: The MongoDB container is optional. You can use MongoDB Atlas instead by configuring the `MONGODB_URI` in your `.env` file.
 
 ## Contributing
 
