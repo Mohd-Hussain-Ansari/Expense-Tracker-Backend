@@ -1,0 +1,41 @@
+services:
+  app:
+    container_name: expense-tracker-app
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: expense-tracker-backend:dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    env_file:
+      - .env
+    depends_on:
+      mongo:
+        condition: service_started
+    networks:
+      - app-network
+
+  mongo:
+    container_name: expense-tracker-mongo
+    image: mongo:6.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    networks:
+      - app-network
+
+volumes:
+  mongo-data:
+
+networks:
+  app-network:
+    driver: bridge
